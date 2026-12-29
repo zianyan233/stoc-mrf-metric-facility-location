@@ -1,0 +1,32 @@
+{
+  "title": "A tight one-sample bound for online metric facility location with graphical dependencies",
+  "status": "preprint",
+  "date": "2026-12-29",
+  "version": "1.0.0",
+  "authors": [
+    "Yuanhongde Wang"
+  ],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.36.0 with local Mathlib, 20 standard-axiom checks. Ledger.sample_bound proves the upper constant from explicit local inputs. Metric and MRF realizations, lower construction, bit complexity and asymptotics remain on paper. Exact Python checks passed; cached Tectonic PDF built.",
+  "problemSources": [
+    {
+      "label": "STOC 2026 · Gao, Gergatsouli, Patton and Singla, 1200–1211",
+      "url": "https://doi.org/10.1145/3798129.3800831"
+    },
+    {
+      "label": "Author version · Corollary 1.2, p. 3",
+      "url": "https://arxiv.org/pdf/2507.16031#page=3"
+    },
+    {
+      "label": "Author version · Corollary 5.5, p. 21",
+      "url": "https://arxiv.org/pdf/2507.16031#page=21"
+    },
+    {
+      "label": "Subsequent preprint · Hebbar et al., Corollary 1.3 and §3",
+      "url": "https://arxiv.org/pdf/2609.21889#page=3"
+    }
+  ],
+  "scope": "[Gao et al., STOC 2026, abstract and Corollaries 1.2, 5.5](https://arxiv.org/pdf/2507.16031#page=3). For u=min(log(2n),Δ), the paper proves a tight Θ(1+u/log(2+u)) ratio for online metric facility location under a degree-bounded MRF. One independent vector suffices. Lean checks finite accounting and split bounds, not the entire model."
+}

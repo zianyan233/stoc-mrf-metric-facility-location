@@ -1,0 +1,31 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Atlas.radius_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.price_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.ring_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.hn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.sn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.sample_pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Split.cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.online_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.path_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.noisy_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Ledger.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.Ledger.sample_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+pairs 256 set Eopt 4171/290 Ealg 40449017/2375680
+reciprocal 89/60 flip ratio 81
+pairs 256 indexed Eopt 4051/232 Ealg 1608639811/76021760
+reciprocal 89/60 flip ratio 81
+pairs 64 indexed Eopt 69/14 Ealg 1169862341/194281472
+reciprocal 89/60 flip ratio 81
+three successive high successes: [256, 600, 4096]
+exact regression PASS
+exit=0

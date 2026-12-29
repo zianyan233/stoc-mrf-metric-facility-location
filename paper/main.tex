@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\ind}{\mathbf 1}
+\title{A tight one-sample bound for online metric facility location with graphical dependencies}
+\author{Yuanhongde Wang}
+\date{Research manuscript}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a Markov random field of weighted degree at most $\Delta$, the optimal competitive ratio for online metric facility location is
+$\Theta(1+\Delta/\log(2+\Delta))$ when the length is unrestricted.
+One independent sample vector suffices, without knowledge of the law or of $\Delta$.
+The matching lower bound holds even with the law given.
+We prove a joint bound in the length and the degree, allowing nonuniform opening costs.
+The upper bound uses an unscaled greedy initialization and one randomized opening opportunity per arrival in addition to a fallback.
+A coordinate exchange bounds the expected number of clients per sampled representative; the online procedure pays for only a logarithmic number of distance scales in that ratio, with a variable logarithm base.
+\end{abstract}
+
+\section{Question, model and result}
+
+Gao, Gergatsouli, Patton and Singla \cite{ggps} ask in their
+\href{https://acm-stoc.org/stoc2026/toc.html}{STOC abstract}
+when a linear dependence on the maximum weighted degree is tight.
+We take the metric facility location problem in their Corollary~1.2
+and Corollary~5.5 (author version, pp.~3 and 21).
+These give a linear upper bound and an $\Omega(\Delta/\log\Delta)$
+lower bound for large $\Delta$. The question is not separately numbered.
+We determine the order for this problem, not a classification of all online problems.
+
+Let $M$ be a finite metric with distances $d$ and known opening fees
+$c_y\ge0$ for $y\in M$. One may also restrict openings to a known nonempty
+subset. A vector $X$ of $n\ge1$ clients is drawn before play and revealed
+one coordinate at a time. After each revelation the algorithm may open
+facilities and must connect the client irrevocably to an open site.
+Fees are paid once; connections cost their distances. There are no capacity
+constraints. The offline minimum is $\OPT(X)$. We use indexed clients;
+we also prove the bound with coinciding demands identified as a set,
+as in the coverage formulation of \cite{ggps}, \S3.1. No change of convention
+is needed in the lower bound: its clients are distinct.
+
+In Definitions 2.1--2.2 and 3.3 of \cite{ggps}, the law on a finite
+product of coordinate alphabets has mass
+\[
+ \mu(x)=Z^{-1}\exp\!\left(\sum_i\psi_i(x_i)+\sum_e\psi_e(x_e)\right),
+ \qquad \max_{i,x}\left|\sum_{e\ni i}\psi_e(x_e)\right|\le\Delta.
+\]
+The second sum is over interaction hyperedges; unary potentials are
+unrestricted. The algorithm receives only an independent $S\sim\mu$,
+not the potentials. Its random bits are independent of both vectors.
+The guarantee compares $\E\ALG$ with $\E\OPT$, with no additive term.
+Let $\rho(n,\Delta)$ be the infimum competitive factor over algorithms
+uniformly over these instances, and $\rho_{\rm law}$ the analogue where
+the law is available and computation unrestricted.
+
+\begin{theorem}\label{thm:main}
+Put $u=\min\{\log(2n),\Delta\}$, with natural logarithms. Then
+\[
+ \rho_{\rm law}(n,\Delta)\asymp \rho(n,\Delta)
+ \asymp 1+\frac{u}{\log(2+u)} .
+\]
+More precisely, let $K\ge2$ be the least integer with
+\[
+ N=K^K\ \ge\ \min\{2n,\,2+\exp(4\Delta)\}.
+\]
+One polynomial-time randomized algorithm, independent of $K$,
+achieves $\E\ALG\le (32K+132)\E\OPT$. The lower bound uses unit fees
+and a path of pair interactions.
+\end{theorem}
+
+Here $K=\Theta(1+u/\log(2+u))$: the logarithm of the threshold is
+$\min\{\log(2n),4\Delta+O(1)\}$, and for large $u$,
+$(u/\log u)\log(u/\log u)\sim u$. Bounded $u$ needs only constant $K$.
+A law-informed algorithm can simulate the sample.
+We specify the bit model below.
+
+\paragraph{Relation to a subsequent sample result.}
+Hebbar et al.~\cite{hk} already give the tight order
+$\log(1/p)/\log\log(1/p)$ for small $p$ in the ordinary sample model.
+Their Corollary~1.3 states $O(\Delta)$ for metric facility location
+and describes the bounds there as tight. Our theorem rules out a
+matching linear lower bound for this item. Formally substituting
+$p=\tfrac12 e^{-8\Delta}$ into their Theorem~1.2 would suggest our order.
+But \cite{ggps}, Definition~3.4 and Theorem~3.5 require a guarantee
+under arbitrary enlargement of a Bernoulli sample. In \cite{hk}, \S3,
+the sample has fixed size; equation~(5) uses the exact inclusion
+probability to justify scaling connection costs by $1/p$.
+
+Here is a concrete obstruction to transferring that step.
+Take $q^2$ leaves of a star of edge length $1/q$ and unit fees,
+$p=q^{-2}$, $q\ge2$. Augment the sample to contain all leaves except
+possibly one designated leaf, retaining it too if sampled.
+Every sampled leaf left unopened contributes at least $q$ to the
+scaled objective. An exact optimizer opens all sampled leaves; even
+a fixed $\alpha$-approximation opens at least $|S|(1-\alpha/q)$,
+by comparison with opening all of $S$. Their fees alone can thus be
+of order $q^2$ against full optimum at most $1+q$. With probability
+$1-p$ there is a real arrival. This concerns paying for the scaled
+solution up front, not the ordinary sample theorem or every possible
+lazy implementation. We will not assume that reduction. Our proof
+also gives the enlargement guarantee directly.
+
+\section{The algorithm}
+
+\paragraph{Sample phase.}
+Use the radius construction of Mettu and Plaxton \cite{mp}, with
+\emph{no} rescaling. For each site $y$ use the smallest $r_y\ge0$ with
+\[
+ \sum_{x\in S}\pos{r_y-d(x,y)}=c_y .
+\]
+Scan in nondecreasing radius, opening $y$ if its distance to the sites
+already chosen is strictly greater than $2r_y$. Distance to the empty
+set is infinite. Write $F_0$ for the result. If $S$ is empty, simply
+open all free sites. In the set convention deduplicate $S$.
+We pay opening fees only, and can defer these openings to the first
+arrival. In particular every free site is open.
+
+\begin{lemma}\label{lem:sample}
+The initial fees are at most $2\OPT(S)$. Fix any site $y$ and a group
+of clients of total distance $T$ to $y$. If $s$ of them are represented
+in the sample by distinct sample entries, put
+\[
+ f=c_y,\qquad B=f+T,\qquad D=\min\{f,d(y,F_0)\}.
+\]
+Then $D\le f$ and $(s+1)D\le3B$.
+\end{lemma}
+\begin{proof}
+For a nonempty sample, $d(y,F_0)\le2r_y$ and $sr_y\le f+T$,
+by summing the radius equation over the represented clients only
+and dropping the positive-part operation on those terms. Thus
+$sD\le2B$. The empty case follows from $D\le f$.
+
+To bound fees, charge each opened $v$ to its positive contributors
+according to its radius equation. The contributing balls are disjoint
+since two chosen centers are separated by more than twice the larger
+radius. If $x$ pays at $v$, compare with its sample-optimal center $z$.
+For $r_z\ge r_v$ the payment is at most $r_z$. Otherwise, when $v$ was
+chosen there was already a site within $2r_z$ of $z$. Hence
+\[
+ 2r_v < d(v,x)+d(x,z)+2r_z .
+\]
+In either case $x$ pays at most $r_z+d(x,z)/2$.
+For a sample-optimal cluster of size $l$ at $z$, we have
+$l r_z\le c_z+\sum_x d(x,z)$, by the radius equation.
+Thus the cluster pays at most $c_z+\tfrac32\sum_x d(x,z)$, as needed.
+\end{proof}
+
+\paragraph{Online phase.}
+Keep all openings. For each real client $x$ (the first occurrence only
+in the set convention), let $F$ be the sites open before this arrival.
+Compute
+\[
+ b=\min\{d(x,F),\ \min_y(c_y+d(x,y))\}.
+\]
+Serve by a minimizing option, opening the solo site if necessary.
+This costs at most $b$. Using the \emph{pre-service} value $b$,
+perform one additional trial:
+\begin{enumerate}
+\item If $b=0$ or there is no site within $b/4$ of $x$, stop this step.
+Otherwise let $a$ be the smallest fee in this closed ball.
+\item Among all sites of fee at most $2a$, choose one nearest to $x$.
+Open it, if not open, with probability $p$ equal to the largest
+power of two of the form $2^{-j}$, $j\ge0$, at most $b/(2a)$.
+\end{enumerate}
+Break ties deterministically. The trial can be conducted before
+assigning $x$, retaining the original assignment. Since the solo
+option at a cheapest site in the ball costs at least $b$, we have
+$a\ge3b/4>0$. Thus
+\[
+ b\le4pa,\qquad 2pa\le b,\qquad
+ \E[\text{step cost}\mid\text{past},x]\le 2b .                 \tag{1}
+\]
+Count a successful trial even if the site was opened by the solo option.
+
+\paragraph{Complexity.}
+For an explicit metric table and $m_0$ sites, sorting distances for
+each radius and scanning prefix sums takes $O(m_0 n\log(2n))$
+arithmetic operations, followed by $O(m_0\log(2m_0)+m_0^2)$
+for the greedy scan. Each online step uses $O(m_0)$ comparisons
+and arithmetic operations plus the dyadic trial. For binary rational
+data of maximum entry length $b_0$, all radius computations have
+polynomial bit length (even a product of $n$ denominators suffices).
+The trial exponent is $O(1+b_0)$ by the bit lengths of the two
+positive quantities compared, and can be found by doubling and
+implemented with at most that many independent fair bits. This is
+worst-case polynomial bit complexity; no sampling from the field or
+evaluation of its partition function is required. For abstract real
+data the probabilistic rule defines the algorithm without a bit bound.
+
+\section{The cost of one cluster}
+
+The following argument works for a fixed split of clients and an
+arbitrary order of real arrivals. A group is served for comparison
+by $y$, with parameters from Lemma~\ref{lem:sample}. Let $m$ denote
+the group size, including the sample representatives. It suffices
+that the real clients charged to the group form a subset of it.
+Represented and real subsets may overlap in the set convention.
+
+\begin{lemma}\label{lem:ring}
+For any fixed subset of the group at distances at most $R$ from $y$,
+the expected sum of bills $b>8R$ on its real arrivals is at most $8f$.
+\end{lemma}
+\begin{proof}
+For a high bill the site $y$ lies in the search ball, so $a\le f$.
+Consider one success at $x$, opening or retaining $v$, and a later
+high bill $b'$ at $x'$ in the subset. Write $a'$ for the new minimum.
+If $a'\le2a$, a witness to $a'$ was eligible in the nearest-site
+search at $x$. It follows that
+\[
+ b'\le d(x',v)\le 2R+d(x,v)\le4R+b'/4<b',
+\]
+a contradiction. Intervening steps never remove $v$.
+Consequently the successful high prices more than double and
+their sum on any trajectory is at most $2f$.
+Before each trial the high event and $a$ are known. By (1) its high
+bill is at most four times the conditional expected successful price
+(zero on failure). Summing expectations proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:cluster}
+For any integer $K\ge2$ and $N=K^K$, the group's expected online
+cost, excluding initialization and conditional on the inputs, is at most
+\[
+ 16(K+1)B+16mD/N .                                           \tag{2}
+\]
+\end{proposition}
+\begin{proof}
+Put $r=d(x,y)$. Always $b\le r+D$, using the solo option at $y$
+or an initial site. For $r>D$, charge $b\le2r$. For $r\le D$
+partition by the first radius covering $r$ among
+$R_j=(D/N)K^j$, $0\le j\le K$. This includes $D=0$.
+The high bills contribute at most $8(K+1)f$ in expectation by
+Lemma~\ref{lem:ring}. The others are at most $8D/N$ each in the
+first ball and at most $8Kr$ each in the subsequent rings.
+Together with the tail these low bills total at most
+$8mD/N+8KT$. Apply (1) and enlarge $KT$ to $(K+1)T$.
+\end{proof}
+
+\section{Exchange without independent inclusion}
+
+Condition on the unordered pair of values at each coordinate of the
+two independent vectors $(S,X)$. Label the two entries in each pair
+in a fixed order, using a fair extra orientation bit in the case
+of equality. The conditional weight $w(\omega)$ of an orientation
+is proportional to $\mu(S_\omega)\mu(X_\omega)$, with the same
+multiplicity correction for all orientations. Flipping the $i$th
+bit by $\sigma_i$ preserves the sum of the two unary contributions
+and changes only incident interactions. In each vector the incident
+sum lies in $[-\Delta,\Delta]$, so
+\[
+ w(\omega)\le Lw(\sigma_i\omega),\qquad L=e^{4\Delta}.         \tag{3}
+\]
+No conditional independence of orientation bits is asserted.
+
+Optimize offline on the union $U$ of the two vectors, taking all
+$2n$ labels for indexed clients. Fix an optimal clustering before
+revealing orientations. In the set convention optimize on distinct
+values and designate one fixed witness label per value, independently
+of orientation. A witness sent to the sample certifies representation;
+a real client is charged to its value's cluster regardless of the
+orientation of its witness. In either convention
+\[
+ \OPT(U)\le\OPT(S)+\OPT(X).
+\]
+
+\begin{lemma}\label{lem:flip}
+In any such cluster of $m$ labels, let $s$ count the labels on the
+sample side. Conditionally on the unordered pairs,
+$\E[m/(s+1)]\le 2+L$.
+\end{lemma}
+\begin{proof}
+Let $a_0$ be the number of pairs with both labels in the cluster
+and $I$ those with exactly one. For $i\in I$ let $h_i$ indicate
+that the latter label is in the sample. Then $s=a_0+\sum_{i\in I}h_i$
+and $m=2a_0+|I|$. Flipping at a miss sends $s$ to $s+1$. By (3)
+and reindexing this bijection,
+\[
+ \sum_{\omega:h_i=0}\frac{w(\omega)}{s(\omega)+1}
+ \le L\sum_{\omega:h_i=1}\frac{w(\omega)}{s(\omega)}.
+\]
+Summing in $i$ gives at most $L$ on the right since $\sum h_i\le s$,
+with empty contribution at $s=0$. On the left we have paid for all
+misses. The remaining numerator $2a_0+\sum h_i$ is at most $2s$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound of Theorem~\ref{thm:main}]
+For each fixed union cluster, $B$ is fixed and $D$ need not be.
+By Lemmas~\ref{lem:sample} and \ref{lem:flip},
+$\E[mD]\le3B(2+L)$; also $mD\le 2nB$. Therefore $\E[mD]\le3BN$.
+Taking the orientation expectation in (2) gives $(16K+64)B$.
+Summing over clusters, then adding initial fees at most
+$2\OPT(S)\le2\OPT(U)$, gives $(16K+66)\OPT(U)$ conditionally.
+Unconditioning and using the two identical marginal laws proves
+the claim. In particular, nothing divides by the expected optimum.
+\end{proof}
+
+\paragraph{Arbitrary enlargement.}
+For an independent Bernoulli $p$-sample of a fixed universe and
+arbitrary subsequent movement of real entries into the sample,
+the same algorithm works. In a fixed cluster the number represented
+only increases from $s_0\sim\mathrm{Bin}(m,p)$. For $p>0$,
+\[
+ \E\frac{m}{1+s_0}
+ =m\int_0^1 (1-p+pt)^m\,dt\le 1/p.
+\]
+Thus $K^K\ge1/p$ suffices by (2), with benchmark $\OPT(U)$,
+regardless of which entries are moved. This is a guarantee in the
+sense of Definition~3.4 of \cite{ggps}, not a claim that realized
+costs decrease pointwise. It explains why no marginal equality is
+needed in the initialization.
+
+\section{Lower bound with prescribed length}
+
+We give details to make the dependence on both parameters explicit.
+This is a variant of the tree lower bound of Fotakis \cite{fot}
+and the Markov smoothing argument of \cite{ggps}, \S5.
+
+Fix $h\ge2$, set $t=4h$ and let $H=\sum_{i=1}^h t^i\le n$.
+Start with a rooted complete binary tree of depth $h$ whose edges
+into level $i$ have length $t^{-i}$. At each level-$i$ node attach
+$t^i$ distinct pendant clients by edges of length $\epsilon=1/(4n)$.
+Attach another $n-H$ distinct clients to the root with this length.
+All vertices, including the pendant vertices, are available at fee one.
+Use shortest-path distance in this fixed tree.
+
+Choose a uniform random root-to-leaf path. Phase $i$ requests the
+$t^i$ pendant clients of the path node at level $i$ in a fixed order.
+Append the root clients. A solution opening at the terminal path
+node and the root costs at most
+\[
+ 2+n\epsilon+\sum_{i=1}^h t^i\sum_{j=i+1}^h t^{-j}
+ \le 2+\tfrac14+h/(t-1)<3 .
+\]
+Consider any online strategy, even with independent side information
+and full knowledge of the law. Before phase $i$, if no site in the
+subtree rooted at the selected level-$i$ node is open, the phase costs
+at least one: either a site opens, or every connection crosses the
+incoming edge. Include the pendant clients in their parent's subtree.
+Call an old opening a hit if it lies in that subtree.
+Any site bought in phase $j$ has conditional probability at most
+$2^{-(i-j)}$ of hitting phase $i>j$, since future path bits are fresh.
+Use $j=0$ for advance purchases, and charge between-phase openings
+to the preceding phase. The expected total number of hits with
+multiplicity is thus at most the expected number of openings.
+Summing the phase inequalities shows that expected clean cost is
+at least $h/2$.
+
+To obtain a finite-potential field, the first $H$ requests form a
+time-dependent Markov chain: a client identifies its parent, and
+each next parent either stays or chooses a child. The alphabet of
+a coordinate contains only the corresponding pendant positions,
+at most $2^h$. Leave the initial law unchanged. Independently at
+each transition, with probability $\eta=H^{-2}$ replace the transition
+by a uniform draw on the next alphabet. Set pair potentials to the
+logarithms of these mixed transition probabilities and use the initial
+log law as a unary potential. Root padding has singleton alphabets
+and needs no interactions. The law is normalized by the chain rule.
+Every pair potential lies between $-\log(2^h H^2)$ and zero. Thus
+\[
+ \Delta_{\rm used}\le 2\log(2^h H^2)\le 6\log H .
+\]
+With probability at least $1-1/H\ge1/2$ there are no replacements.
+Conditioning on that event leaves the clean law and does not correlate
+any independent sample with the path. The preceding lower bound
+applies to the strategy designed for the mixed distribution as well.
+On other paths the offline cost is at most $H+1+n\epsilon$ by
+opening at every nonpadding request and at the root. Consequently
+$\E\OPT\le 3+(H+1+n\epsilon-3)/H\le4$,
+while $\E\ALG\ge h/4$. The ratio is at least $h/16$.
+
+For all sufficiently large $u$ take
+$h=\lfloor u/(24\log(2+u))\rfloor$. Since
+$\log H\le\log 2+h\log(4h)\le u/6$ for large $u$, both
+$H\le n$ and $6\log H\le\Delta$ hold. This proves the lower order.
+For bounded $u$ a deterministic instance with positive optimum gives
+ratio at least one. This completes Theorem~\ref{thm:main}.
+
+\section{Scope and verification}
+
+There is no computational hardness assumption. The theorem concerns
+the ratio of expectations for one sample or a known law, not a
+high-probability bound, an adaptive input depending on the algorithm's
+coins, or a statement about nonmetric connections.
+We make no priority claim. The source question and follow-up are
+distinguished in Section~1 because numerical substitution in the
+published reduction alone would not verify its hypothesis.
+
+The accompanying \texttt{Key.lean} checks the real-valued core in
+Lean 4.36.0. In particular \texttt{Split.reciprocal} proves the
+exchange estimate for arbitrary finite weighted orientations satisfying
+the flip hypotheses; \texttt{reserve} bounds a finite decision tree
+of high bills. \texttt{Split.cluster} and \texttt{combine} check the
+conditional and final constants from their explicit inputs.
+The theorem \texttt{Ledger.sample\_bound} composes the finite split,
+radius and decision-tree estimates for all clusters and configurations.
+\texttt{path\_bound} and \texttt{noisy\_ratio} check the lower-bound
+accounting. The metric algorithms, mapping of their histories to these
+trees, construction of the field and orientation law, geometric tree
+instance, complexity and asymptotics are paper proofs. These checks
+are not an end-to-end formalization of Theorem~\ref{thm:main}.
+The exact finite checks in \texttt{regression.py} are supplementary,
+not a search for or certification of the asymptotic constants.
+
+\begin{thebibliography}{9}
+\bibitem{ggps}
+Z.~Gao, E.~Gergatsouli, K.~Patton, and S.~Singla.
+\href{https://doi.org/10.1145/3798129.3800831}{Online combinatorial optimization with graphical dependencies}.
+STOC 2026, 1200--1211.
+\href{https://arxiv.org/abs/2507.16031v2}{Author version},
+Corollaries 1.2 and 5.5, Definitions 2.2 and 3.3--3.4,
+Theorem 3.5, Appendix A.2.2.
+\bibitem{hk}
+A.~Hebbar, R.~Kumar, R.~Levin, J.~(Seffi) Naor, and D.~Panigrahi.
+\href{https://arxiv.org/abs/2609.21889v1}{Online algorithms with a sample: Tight bounds and adversarial robustness}.
+Preprint, 2026, Theorem 1.2, Corollary 1.3, \S3 and equation (5).
+\bibitem{mp}
+R.~R. Mettu and C.~G. Plaxton.
+\href{https://doi.org/10.1137/S0097539701383443}{The online median problem}.
+SIAM J. Comput. 32 (2003), 816--832.
+\bibitem{fot}
+D.~Fotakis. \href{https://dblp.org/rec/journals/algorithmica/Fotakis08}{On the competitive ratio for online facility location}.
+Algorithmica 50 (2008), 1--57.
+\end{thebibliography}
+\end{document}
